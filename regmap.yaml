@@ -1,0 +1,122 @@
+ip: gic
+contract: { aw: 12, dw: 32 }
+base: 0x08000000
+size: 0x1000
+regs:
+  - name: gicd_ctlr
+    offset: 0x000
+    desc: Distributor control (bit0 EnableGrp0, bit1 EnableGrp1)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: gicd_typer
+    offset: 0x004
+    desc: Distributor controller type
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gicd_iidr
+    offset: 0x008
+    desc: Distributor implementer ID
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gicd_isenabler
+    offset: 0x100
+    desc: Interrupt set-enable W1S
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: gicd_icenabler
+    offset: 0x180
+    desc: Interrupt clear-enable W1C
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: gicd_enable
+    offset: 0x1C0
+    desc: Active interrupt enable bitmap readback
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gicd_ispendr
+    offset: 0x200
+    desc: Interrupt set-pending W1S
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: gicd_icpendr
+    offset: 0x280
+    desc: Interrupt clear-pending W1C
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: gicd_pend
+    offset: 0x2C0
+    desc: Active pending bitmap readback
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gicd_isactiver
+    offset: 0x300
+    desc: Interrupt set-active W1S
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: gicd_icactiver
+    offset: 0x380
+    desc: Interrupt clear-active W1C
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: gicd_active
+    offset: 0x3C0
+    desc: Active interrupt state readback
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gicd_iprio0
+    offset: 0x400
+    desc: Interrupt priorities 0..3
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: gicd_iprio1
+    offset: 0x404
+    desc: Interrupt priorities 4..7
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: gicd_iprio2
+    offset: 0x408
+    desc: Interrupt priorities 8..11
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: gicd_iprio3
+    offset: 0x40C
+    desc: Interrupt priorities 12..15
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: gicd_sgir
+    offset: 0xF00
+    desc: Software generated interrupt register ({cpuMask[23:16], intid[3:0]})
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: gicc_ctlr
+    offset: 0x800
+    desc: CPU interface control (bit0 Enable)
+    fields: [{ name: en, bits: "0:0", sw: rw, hw: r, reset: 0 }]
+  - name: gicc_pmr
+    offset: 0x804
+    desc: CPU interface priority mask
+    fields: [{ name: prio, bits: "7:0", sw: rw, hw: r, reset: 240 }]
+  - name: gicc_iar
+    offset: 0x80C
+    desc: Atomic interrupt acknowledge (read claims highest-priority pending, or 1023 spurious)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gicc_eoir
+    offset: 0x810
+    desc: End of interrupt (write intid clears active)
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: gicc_rpr
+    offset: 0x814
+    desc: Running priority
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gicc_hppir
+    offset: 0x818
+    desc: Highest priority pending interrupt ID
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gicr_waker
+    offset: 0x900
+    desc: GICv3 redistributor wake control (bit1 ProcessorSleep)
+    fields: [{ name: sleep, bits: "1:1", sw: rw, hw: r, reset: 1 }]
+  - name: gicr_sts
+    offset: 0x904
+    desc: GICv3 redistributor status (bit2 ChildrenAsleep)
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: gits_translater
+    offset: 0x940
+    desc: GIC ITS MSI event injection (triggers SPI eventid[4:0])
+    feature: msi
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: arch_id
+    offset: 0xFF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xFF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
