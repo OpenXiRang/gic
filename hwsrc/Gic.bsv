@@ -4,6 +4,7 @@ import Vector::*;
 import ConfigReg::*;
 import RegIf::*;
 import GicRegs::*;
+import GicPrio::*;
 
 typedef struct {
   String version;
@@ -54,23 +55,13 @@ module mkGic#(GicCfg cfg)(GicIfc#(aw, dw, sources, cpus))
   Bool isV3 = (cfg.version == "v3");
   Bool awake = !isV3 || (r.gicr_waker_sleep == 1'b0);
 
-  // Arbitrate lowest numeric priority value among eligible sources
-  Bit#(10) bestId = 10'd1023;
-  Bit#(8)  bestPrio = r.gicc_pmr_prio;
-  Bool     hasBest = False;
-  for (Integer i = 0; i < nSrc; i = i + 1) begin
-    Bit#(8) p = srcPrio(i);
-    if (gicOn && awake && eligible[i] == 1'b1 && (p < bestPrio)) begin
-      bestId   = fromInteger(i);
-      bestPrio = p;
-      hasBest  = True;
-    end
-  end
+  Vector#(32, Bit#(8)) prioVec = newVector;
+  for (Integer i = 0; i < 32; i = i + 1) prioVec[i] = srcPrio(i);
 
-  Bit#(8) runPrio = 8'hFF;
-  for (Integer i = 0; i < nSrc; i = i + 1) begin
-    if (actR[i] == 1'b1 && srcPrio(i) < runPrio) runPrio = srcPrio(i);
-  end
+  let arb = gicArbitrate(gicOn, awake, eligible, r.gicc_pmr_prio, prioVec, nSrc);
+  Bool     hasBest = tpl_1(arb);
+  Bit#(10) bestId  = tpl_2(arb);
+  Bit#(8)  runPrio = gicRunPrio(actR, prioVec, nSrc);
 
   Bit#(cpus) outIrq = (hasBest) ? ((nCpus == 1) ? 1 : (sgiCpuR == 0 ? 1 : sgiCpuR)) : 0;
 

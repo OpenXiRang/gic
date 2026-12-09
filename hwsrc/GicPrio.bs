@@ -1,0 +1,31 @@
+package GicPrio(
+  gicArbitrate,
+  gicRunPrio
+) where
+
+import qualified Vector
+
+gicArbitrate :: Bool -> Bool -> Bit 32 -> Bit 8 -> Vector.Vector 32 (Bit 8) -> Integer -> (Bool, Bit 10, Bit 8)
+gicArbitrate gicOn awake eligible pmr prios nSrc =
+  let mkCand :: Integer -> (Bool, Bit 8, Bit 10)
+      mkCand i =
+        let p :: Bit 8 = (Vector.!!) prios i
+            ok :: Bool = gicOn && awake && i < nSrc && eligible[i:i] == 1 && p < pmr
+        in if ok then (True, p, fromInteger i) else (False, pmr, 1023)
+      better :: (Bool, Bit 8, Bit 10) -> (Bool, Bit 8, Bit 10) -> (Bool, Bit 8, Bit 10)
+      better a@(ha, pa, ia) b@(hb, pb, ib) =
+        if not ha then b
+        else if not hb then a
+        else if pb < pa then b
+        else if pb == pa && ib < ia then b
+        else a
+      cands :: Vector.Vector 32 (Bool, Bit 8, Bit 10) = Vector.genWith mkCand
+      (hasW, prioW, idW) = Vector.fold better cands
+  in (hasW, idW, prioW)
+
+gicRunPrio :: Bit 32 -> Vector.Vector 32 (Bit 8) -> Integer -> Bit 8
+gicRunPrio act prios nSrc =
+  let mkAct :: Integer -> Bit 8
+      mkAct i = if i < nSrc && act[i:i] == 1 then (Vector.!!) prios i else 0xFF
+      cands :: Vector.Vector 32 (Bit 8) = Vector.genWith mkAct
+  in Vector.fold (\ a b -> if a <= b then a else b) cands

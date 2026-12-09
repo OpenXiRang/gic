@@ -2,7 +2,9 @@ name: gic
 version: 0.1.0
 spec: '0.3'
 kind: ip
-lang: bsv
+lang:
+- bsv
+- bh
 identity:
   slug: gic-xirang-bsv
   display_name: ARM Generic Interrupt Controller (GICv2/v3)
